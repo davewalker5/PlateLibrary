@@ -1,6 +1,8 @@
 import sqlite3
 from typing import Any
-from plate_library.sql.sqlite_helpers import fetch_lookup, QUERIES
+
+from plate_library.sql.sqlite_helpers import QUERIES, fetch_lookup
+
 
 # -----------------------------------------------------------------------------
 # Data retrieval queries
@@ -15,10 +17,13 @@ def fetch_series_list(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     return fetch_lookup(conn, QUERIES["fetch_series_list"]["sql"])
 
 
-def fetch_series_record(conn: sqlite3.Connection, series_id: int) -> dict[str, Any] | None:
+def fetch_series_record(
+    conn: sqlite3.Connection, series_id: int
+) -> dict[str, Any] | None:
     """Fetch a single SERIES row for editing."""
     row = conn.execute(QUERIES["fetch_series_record"]["sql"], (series_id,)).fetchone()
     return dict(row) if row else None
+
 
 # -----------------------------------------------------------------------------
 # INSERT / UPDATE / DELETE helpers
@@ -37,7 +42,9 @@ def insert_series(conn: sqlite3.Connection, values: dict[str, Any]) -> None:
     conn.commit()
 
 
-def update_series(conn: sqlite3.Connection, series_id: int, values: dict[str, Any]) -> None:
+def update_series(
+    conn: sqlite3.Connection, series_id: int, values: dict[str, Any]
+) -> None:
     """Update an existing SERIES record."""
     conn.execute(
         QUERIES["update_series"]["sql"],

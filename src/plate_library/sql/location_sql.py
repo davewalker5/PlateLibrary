@@ -1,6 +1,7 @@
 import sqlite3
 from typing import Any
-from plate_library.sql.sqlite_helpers import fetch_lookup, QUERIES
+
+from plate_library.sql.sqlite_helpers import QUERIES, fetch_lookup
 
 
 # -----------------------------------------------------------------------------
@@ -40,7 +41,9 @@ def insert_location(conn: sqlite3.Connection, values: dict[str, Any]) -> None:
     conn.commit()
 
 
-def update_location(conn: sqlite3.Connection, location_id: int, values: dict[str, Any]) -> None:
+def update_location(
+    conn: sqlite3.Connection, location_id: int, values: dict[str, Any]
+) -> None:
     """Update an existing LOCATION record."""
     conn.execute(
         QUERIES["update_location"]["sql"],

@@ -1,14 +1,9 @@
 from yoyo import step
 
-__depends__ = {
-    "0017_remove_stain_id_from_plate"
-}
+__depends__ = {"0017_remove_stain_id_from_plate"}
 
 steps = [
-    step(
-        "DROP VIEW IF EXISTS plate_view",
-        None
-    ),
+    step("DROP VIEW IF EXISTS plate_view", None),
     step(
         """
         CREATE VIEW plate_view AS
@@ -57,6 +52,6 @@ steps = [
         LEFT OUTER JOIN LOCATION l ON l.Id = p.Location_Id
         WHERE           p.Hidden = 0
         """,
-        None
+        None,
     ),
 ]

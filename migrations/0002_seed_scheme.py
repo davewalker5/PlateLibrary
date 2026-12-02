@@ -1,8 +1,6 @@
 from yoyo import step
 
-__depends__ = {
-    "0001_initial_schema"
-}
+__depends__ = {"0001_initial_schema"}
 
 steps = [
     step(
@@ -13,6 +11,6 @@ steps = [
         """
         DELETE FROM SCHEME
         WHERE Name = 'Scheme of Structural Investigations'
-        """
+        """,
     )
 ]

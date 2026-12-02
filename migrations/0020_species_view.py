@@ -1,15 +1,9 @@
 from yoyo import step
 
-__depends__ = {
-    "0019_add_coordinate_system"
-}
+__depends__ = {"0019_add_coordinate_system"}
 
 steps = [
-    step(
-        "DROP VIEW IF EXISTS species_view",
-        "DROP VIEW IF EXISTS species_view"
-    ),
-
+    step("DROP VIEW IF EXISTS species_view", "DROP VIEW IF EXISTS species_view"),
     step(
         """
         CREATE VIEW     species_view AS
@@ -23,6 +17,6 @@ steps = [
                         END AS "Label"
         FROM            SPECIES s
         """,
-        "DROP VIEW IF EXISTS species_view"
+        "DROP VIEW IF EXISTS species_view",
     ),
 ]

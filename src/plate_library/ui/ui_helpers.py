@@ -1,7 +1,8 @@
 import sqlite3
-import streamlit as st
-from typing import Any, Callable
 from pathlib import Path
+from typing import Any, Callable
+
+import streamlit as st
 
 
 # -----------------------------------------------------------------------------

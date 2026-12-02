@@ -5,18 +5,21 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-import streamlit as st
 import folium
+import streamlit as st
 from streamlit_folium import st_folium
-
-from plate_library.utils.data_conversion_helpers import form_key_base
 
 # -----------------------------------------------------------------------------
 # Entity specific imports
 # -----------------------------------------------------------------------------
-from plate_library.sql.location_sql import delete_location, insert_location, update_location
-from plate_library.utils.coordinate_transformer import latitude_longitude_to_reference
+from plate_library.sql.location_sql import (
+    delete_location,
+    insert_location,
+    update_location,
+)
 from plate_library.utils.config_reader import get_location_property
+from plate_library.utils.coordinate_transformer import latitude_longitude_to_reference
+from plate_library.utils.data_conversion_helpers import form_key_base
 
 # -----------------------------------------------------------------------------
 # Constants
@@ -26,6 +29,7 @@ DEFAULT_COORDINATE_SYSTEM = "BNG"
 LAST_COORDINATE_SYSTEM_KEY = "location_last_coordinate_system"
 DEFAULT_MAP_STYLE = "OpenStreetMap"
 DEFAULT_MAP_ATTRIBUTION = None
+
 
 # -----------------------------------------------------------------------------
 # Datasette links
@@ -39,7 +43,9 @@ def datasette_location_url(base_url: str, db_file: Path, location_id: int) -> st
 # -----------------------------------------------------------------------------
 # Small helpers
 # -----------------------------------------------------------------------------
-def _parse_optional_float(value: str, field_name: str, errors: list[str]) -> float | None:
+def _parse_optional_float(
+    value: str, field_name: str, errors: list[str]
+) -> float | None:
     """
     Parse a text field into a float or None.
     Append a validation message to errors if parsing fails.
@@ -117,6 +123,7 @@ def _calculate_gridref_into_session(
 
     if str(latitude_text).strip() == "":
         errors.append("Latitude is required to calculate the reference.")
+
     if str(longitude_text).strip() == "":
         errors.append("Longitude is required to calculate the reference.")
 
@@ -139,7 +146,10 @@ def _calculate_gridref_into_session(
             message_key=message_key,
         )
     except Exception as exc:
-        st.session_state[message_key] = ("error", [f"Could not calculate reference: {exc}"])
+        st.session_state[message_key] = (
+            "error",
+            [f"Could not calculate reference: {exc}"],
+        )
 
 
 # -----------------------------------------------------------------------------
@@ -156,7 +166,9 @@ def render_location_form(
     location = location or {}
     location_id = int(location["Id"]) if location.get("Id") is not None else None
     key_base = form_key_base("location", mode, location_id)
-    form_key = f"{mode}_location_form_{location_id if location_id is not None else 'new'}"
+    form_key = (
+        f"{mode}_location_form_{location_id if location_id is not None else 'new'}"
+    )
 
     # Widget / state keys
     name_key = f"{key_base}_name"
@@ -220,7 +232,8 @@ def render_location_form(
 
     if coordinate_system_key not in st.session_state:
         st.session_state[coordinate_system_key] = (
-            location.get("Coordinate_System") or st.session_state[LAST_COORDINATE_SYSTEM_KEY]
+            location.get("Coordinate_System")
+            or st.session_state[LAST_COORDINATE_SYSTEM_KEY]
         )
 
     # Seed map state once
@@ -246,10 +259,14 @@ def render_location_form(
         st.session_state[map_style_key] = map_style
 
     if map_marker_lat_key not in st.session_state:
-        st.session_state[map_marker_lat_key] = current_lat if _valid_lat_lon(current_lat, current_lon) else None
+        st.session_state[map_marker_lat_key] = (
+            current_lat if _valid_lat_lon(current_lat, current_lon) else None
+        )
 
     if map_marker_lon_key not in st.session_state:
-        st.session_state[map_marker_lon_key] = current_lon if _valid_lat_lon(current_lat, current_lon) else None
+        st.session_state[map_marker_lon_key] = (
+            current_lon if _valid_lat_lon(current_lat, current_lon) else None
+        )
 
     if map_render_version_key not in st.session_state:
         st.session_state[map_render_version_key] = 0
@@ -257,7 +274,9 @@ def render_location_form(
     # -------------------------------------------------------------------------
     # Map picker (outside the form)
     # -------------------------------------------------------------------------
-    go_to_pin_ctrl, reset_ctrl, clear_pin_ctrl, map_style_ctrl = st.columns([1.4, 1.2, 1.0, 1.4])
+    go_to_pin_ctrl, reset_ctrl, clear_pin_ctrl, map_style_ctrl = st.columns(
+        [1.4, 1.2, 1.0, 1.4]
+    )
 
     with go_to_pin_ctrl:
         st.markdown("<div style='height: 1.8em'></div>", unsafe_allow_html=True)
@@ -288,6 +307,7 @@ def render_location_form(
                     "error",
                     ["No valid current coordinates to centre on."],
                 )
+
             st.rerun()
 
     with reset_ctrl:
@@ -388,7 +408,9 @@ def render_location_form(
             except Exception as exc:
                 st.session_state[message_key] = (
                     "error",
-                    [f"Coordinates selected from map, but reference could not be calculated: {exc}"],
+                    [
+                        f"Coordinates selected from map, but reference could not be calculated: {exc}"
+                    ],
                 )
 
             st.rerun()
@@ -419,6 +441,7 @@ def render_location_form(
                 key=latitude_key,
                 help="Leave blank if the location does not yet have coordinates.",
             )
+
         with col2:
             longitude_text = st.text_input(
                 "Longitude",
@@ -512,6 +535,7 @@ def render_location_form(
     if errors:
         for error in errors:
             st.error(error)
+
         return
 
     # Retain the selected system for the next add/edit form in this session
@@ -540,4 +564,3 @@ def render_location_form(
 
     except sqlite3.IntegrityError as exc:
         st.error(f"Could not save location: {exc}")
- 

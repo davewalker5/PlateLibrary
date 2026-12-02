@@ -31,8 +31,7 @@ def parse_args() -> argparse.Namespace:
     scripts/ directory one level below that root.
     """
     parser = argparse.ArgumentParser(
-        prog=f"{PROGRAM_NAME} v{PROGRAM_VERSION}",
-        description=PROGRAM_DESCRIPTION
+        prog=f"{PROGRAM_NAME} v{PROGRAM_VERSION}", description=PROGRAM_DESCRIPTION
     )
 
     # Construct full SQL file paths for the export SQL queries
@@ -40,10 +39,24 @@ def parse_args() -> argparse.Namespace:
     plates_sql = repo_root / "sql" / "export-plates.sql"
     investigations_sql = repo_root / "sql" / "export-investigations.sql"
 
-    parser.add_argument("-db", "--db", required=True, help="Path to the input SQLite database file.")
-    parser.add_argument("-csv", "--csv", required=True, help="Path to the output CSV file.")
-    parser.add_argument("-ps", "--plate-sql", default=str(plates_sql), help=f"Path to the SQL file to execute (default: {plates_sql}).")
-    parser.add_argument("-is", "--investigation-sql", default=str(investigations_sql), help=f"Path to the SQL file to execute (default: {plates_sql}).")
+    parser.add_argument(
+        "-db", "--db", required=True, help="Path to the input SQLite database file."
+    )
+    parser.add_argument(
+        "-csv", "--csv", required=True, help="Path to the output CSV file."
+    )
+    parser.add_argument(
+        "-ps",
+        "--plate-sql",
+        default=str(plates_sql),
+        help=f"Path to the SQL file to execute (default: {plates_sql}).",
+    )
+    parser.add_argument(
+        "-is",
+        "--investigation-sql",
+        default=str(investigations_sql),
+        help=f"Path to the SQL file to execute (default: {plates_sql}).",
+    )
     return parser.parse_args()
 
 
@@ -56,6 +69,7 @@ def read_sql(sql_path: Path) -> str:
     """
     if not sql_path.exists():
         raise FileNotFoundError(f"SQL file not found: {sql_path}")
+
     return sql_path.read_text(encoding="utf-8")
 
 

@@ -1,7 +1,7 @@
 import json
 import tomllib
-from pathlib import Path
 from importlib.metadata import PackageNotFoundError, version
+from pathlib import Path
 
 _CONFIG = {}
 
@@ -14,7 +14,6 @@ def get_application_version(package_name: str, project_folder: str) -> str:
     1. Installed package metadata (works in wheel/container installs)
     2. pyproject.toml fallback (works in local development)
     """
-
     try:
         return version(package_name)
     except PackageNotFoundError:
@@ -25,13 +24,14 @@ def get_application_version(package_name: str, project_folder: str) -> str:
     if file_path.exists():
         with file_path.resolve().open("rb") as f:
             data = tomllib.load(f)
+
         return data["project"]["version"]
 
     return "0+unknown"
 
 
 def load_config(config_file: str):
-    """Load the JSON configuration file """
+    """Load the JSON configuration file"""
     global _CONFIG
     file_path = Path(config_file).resolve()
     with open(file_path, "r") as file:
@@ -39,11 +39,11 @@ def load_config(config_file: str):
 
 
 def get_property(section: str, property: str) -> str:
-    """Return a property from a config section """
+    """Return a property from a config section"""
     global _CONFIG
     return _CONFIG[section][property]
 
 
 def get_location_property(property: str) -> str:
-    """Return a location property """
+    """Return a location property"""
     return get_property("location", property)

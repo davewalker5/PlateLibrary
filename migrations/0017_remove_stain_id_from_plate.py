@@ -1,14 +1,9 @@
 from yoyo import step
 
-__depends__ = {
-    "0016_create_plate_stain"
-}
+__depends__ = {"0016_create_plate_stain"}
 
 steps = [
-    step(
-        "ALTER TABLE PLATE RENAME TO PLATE_OLD",
-        None
-    ),
+    step("ALTER TABLE PLATE RENAME TO PLATE_OLD", None),
     step(
         """
         CREATE TABLE PLATE (
@@ -34,7 +29,7 @@ steps = [
             FOREIGN KEY (Investigation_Id) REFERENCES INVESTIGATION (Id)
         )
         """,
-        None
+        None,
     ),
     step(
         """
@@ -69,10 +64,7 @@ steps = [
             Hidden
         FROM PLATE_OLD
         """,
-        None
+        None,
     ),
-    step(
-        "DROP TABLE PLATE_OLD",
-        None
-    )
+    step("DROP TABLE PLATE_OLD", None),
 ]

@@ -2,15 +2,16 @@
 # Generic imports
 # -----------------------------------------------------------------------------
 import sqlite3
-import streamlit as st
-from typing import Any
 from pathlib import Path
-from plate_library.utils.data_conversion_helpers import form_key_base
+from typing import Any
+
+import streamlit as st
 
 # -----------------------------------------------------------------------------
 # Entity specific imports
 # -----------------------------------------------------------------------------
 from plate_library.sql.stain_sql import delete_stain, insert_stain, update_stain
+from plate_library.utils.data_conversion_helpers import form_key_base
 
 
 # -----------------------------------------------------------------------------
@@ -90,6 +91,7 @@ def render_stain_form(
     if errors:
         for error in errors:
             st.error(error)
+
         return
 
     payload = {
@@ -104,6 +106,7 @@ def render_stain_form(
             assert stain.get("Id") is not None
             update_stain(conn, int(stain["Id"]), payload)
             st.success("Stain updated.")
+
         st.rerun()
     except sqlite3.IntegrityError as exc:
         st.error(f"Could not save stain: {exc}")

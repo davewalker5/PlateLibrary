@@ -2,15 +2,20 @@
 # Generic imports
 # -----------------------------------------------------------------------------
 import sqlite3
-import streamlit as st
-from typing import Any
 from pathlib import Path
-from plate_library.utils.data_conversion_helpers import form_key_base
+from typing import Any
+
+import streamlit as st
 
 # -----------------------------------------------------------------------------
 # Entity specific imports
 # -----------------------------------------------------------------------------
-from plate_library.sql.microscope_sql import delete_microscope, insert_microscope, update_microscope
+from plate_library.sql.microscope_sql import (
+    delete_microscope,
+    insert_microscope,
+    update_microscope,
+)
+from plate_library.utils.data_conversion_helpers import form_key_base
 
 
 # -----------------------------------------------------------------------------
@@ -71,7 +76,9 @@ def render_microscope_form(
 
         manufactured = st.text_input(
             "Manufactured *",
-            value="" if microscope.get("Manufactured") is None else str(microscope.get("Manufactured")),
+            value=""
+            if microscope.get("Manufactured") is None
+            else str(microscope.get("Manufactured")),
             key=f"{key_base}_manufactured",
             help="Year of manufacture.",
         )
@@ -138,6 +145,7 @@ def render_microscope_form(
     if errors:
         for error in errors:
             st.error(error)
+
         return
 
     payload = {
@@ -155,6 +163,7 @@ def render_microscope_form(
             assert microscope.get("Id") is not None
             update_microscope(conn, int(microscope["Id"]), payload)
             st.success("Microscope updated.")
+
         st.rerun()
     except sqlite3.IntegrityError as exc:
         st.error(f"Could not save microscope: {exc}")

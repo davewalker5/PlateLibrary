@@ -1,8 +1,6 @@
 from yoyo import step
 
-__depends__ = {
-    "0008_seed_investigation"
-}
+__depends__ = {"0008_seed_investigation"}
 
 steps = [
     step(

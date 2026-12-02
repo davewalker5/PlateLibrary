@@ -1,8 +1,6 @@
 from yoyo import step
 
-__depends__ = {
-    "0005_seed_microscope"
-}
+__depends__ = {"0005_seed_microscope"}
 
 steps = [
     step(
@@ -19,7 +17,7 @@ steps = [
         WHERE Microscope_Id = (SELECT Id FROM MICROSCOPE WHERE Serial_Number = '149811')
           AND Description = 'No. 3'
           AND Magnification = 10
-        """
+        """,
     ),
     step(
         """
@@ -35,6 +33,6 @@ steps = [
         WHERE Microscope_Id = (SELECT Id FROM MICROSCOPE WHERE Serial_Number = '149811')
           AND Description = 'No. 6'
           AND Magnification = 40
-        """
+        """,
     ),
 ]

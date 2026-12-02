@@ -1,6 +1,8 @@
 import sqlite3
 from typing import Any
-from plate_library.sql.sqlite_helpers import fetch_lookup, QUERIES
+
+from plate_library.sql.sqlite_helpers import QUERIES, fetch_lookup
+
 
 # -----------------------------------------------------------------------------
 # Data retrieval queries
@@ -14,6 +16,7 @@ def fetch_scheme(conn: sqlite3.Connection, scheme_id: int) -> dict[str, Any] | N
     """Fetch a single SCHEME row for editing."""
     row = conn.execute(QUERIES["fetch_scheme"]["sql"], (scheme_id,)).fetchone()
     return dict(row) if row else None
+
 
 # -----------------------------------------------------------------------------
 # INSERT / UPDATE / DELETE helpers
@@ -30,7 +33,9 @@ def insert_scheme(conn: sqlite3.Connection, values: dict[str, Any]) -> None:
     conn.commit()
 
 
-def update_scheme(conn: sqlite3.Connection, scheme_id: int, values: dict[str, Any]) -> None:
+def update_scheme(
+    conn: sqlite3.Connection, scheme_id: int, values: dict[str, Any]
+) -> None:
     """Update an existing SCHEME record."""
     conn.execute(
         QUERIES["update_scheme"]["sql"],

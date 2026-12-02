@@ -1,6 +1,8 @@
 import sqlite3
 from typing import Any
-from plate_library.sql.sqlite_helpers import fetch_lookup, QUERIES
+
+from plate_library.sql.sqlite_helpers import QUERIES, fetch_lookup
+
 
 # -----------------------------------------------------------------------------
 # Data retrieval queries
@@ -15,9 +17,13 @@ def fetch_microscope_list(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     return fetch_lookup(conn, QUERIES["fetch_microscope_list"]["sql"])
 
 
-def fetch_microscope_record(conn: sqlite3.Connection, microscope_id: int) -> dict[str, Any] | None:
+def fetch_microscope_record(
+    conn: sqlite3.Connection, microscope_id: int
+) -> dict[str, Any] | None:
     """Fetch a single MICROSCOPE row for editing."""
-    row = conn.execute(QUERIES["fetch_microscope_record"]["sql"], (microscope_id,)).fetchone()
+    row = conn.execute(
+        QUERIES["fetch_microscope_record"]["sql"], (microscope_id,)
+    ).fetchone()
     return dict(row) if row else None
 
 
@@ -38,7 +44,9 @@ def insert_microscope(conn: sqlite3.Connection, values: dict[str, Any]) -> None:
     conn.commit()
 
 
-def update_microscope(conn: sqlite3.Connection, microscope_id: int, values: dict[str, Any]) -> None:
+def update_microscope(
+    conn: sqlite3.Connection, microscope_id: int, values: dict[str, Any]
+) -> None:
     """Update an existing MICROSCOPE record."""
     conn.execute(
         QUERIES["update_microscope"]["sql"],

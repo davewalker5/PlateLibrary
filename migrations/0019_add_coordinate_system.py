@@ -1,8 +1,6 @@
 from yoyo import step
 
-__depends__ = {
-    "0018_multiple_plate_stains_view"
-}
+__depends__ = {"0018_multiple_plate_stains_view"}
 
 steps = [
     step(
@@ -29,6 +27,6 @@ steps = [
         DROP TABLE LOCATION;
 
         ALTER TABLE LOCATION_new RENAME TO LOCATION;
-        """
+        """,
     ),
 ]

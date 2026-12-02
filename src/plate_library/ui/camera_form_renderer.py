@@ -2,15 +2,16 @@
 # Generic imports
 # -----------------------------------------------------------------------------
 import sqlite3
-import streamlit as st
-from typing import Any
 from pathlib import Path
-from plate_library.utils.data_conversion_helpers import form_key_base
+from typing import Any
+
+import streamlit as st
 
 # -----------------------------------------------------------------------------
 # Entity specific imports
 # -----------------------------------------------------------------------------
 from plate_library.sql.camera_sql import delete_camera, insert_camera, update_camera
+from plate_library.utils.data_conversion_helpers import form_key_base
 
 
 # -----------------------------------------------------------------------------
@@ -53,11 +54,13 @@ def render_camera_form(
     key_base = form_key_base("camera", mode, camera_id)
 
     lower_default = (
-        "" if camera.get("Lower_Effective_Magnification") is None
+        ""
+        if camera.get("Lower_Effective_Magnification") is None
         else str(camera["Lower_Effective_Magnification"])
     )
     upper_default = (
-        "" if camera.get("Upper_Effective_Magnification") is None
+        ""
+        if camera.get("Upper_Effective_Magnification") is None
         else str(camera["Upper_Effective_Magnification"])
     )
 
@@ -136,6 +139,7 @@ def render_camera_form(
 
     if lower_error:
         errors.append(lower_error)
+
     if upper_error:
         errors.append(upper_error)
 
@@ -151,6 +155,7 @@ def render_camera_form(
     if errors:
         for error in errors:
             st.error(error)
+
         return
 
     payload = {
@@ -167,6 +172,7 @@ def render_camera_form(
             assert camera.get("Id") is not None
             update_camera(conn, int(camera["Id"]), payload)
             st.success("Camera updated.")
+
         st.rerun()
     except sqlite3.IntegrityError as exc:
         st.error(f"Could not save camera: {exc}")

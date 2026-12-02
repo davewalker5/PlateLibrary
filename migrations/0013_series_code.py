@@ -1,15 +1,12 @@
 from yoyo import step
 
-__depends__ = {
-    "0012_hidden_plate"
-}
+__depends__ = {"0012_hidden_plate"}
 
 steps = [
     step(
         "ALTER TABLE SERIES ADD COLUMN Code TEXT",
         "-- SQLite may not support DROP COLUMN; leaving as no-op",
     ),
-
     step(
         "UPDATE SERIES SET Code = '0' WHERE Id = 1",
         "UPDATE SERIES SET Code = NULL WHERE Id = 1",
@@ -50,7 +47,6 @@ steps = [
         "UPDATE SERIES SET Code = 'I' WHERE Id = 10",
         "UPDATE SERIES SET Code = NULL WHERE Id = 10",
     ),
-
     step(
         "CREATE INDEX IF NOT EXISTS idx_series_scheme_code ON SERIES (Scheme_Id, Code)",
         "DROP INDEX IF EXISTS idx_series_scheme_code",

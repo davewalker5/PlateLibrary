@@ -1,6 +1,8 @@
 import sqlite3
 from typing import Any
-from plate_library.sql.sqlite_helpers import fetch_lookup, QUERIES
+
+from plate_library.sql.sqlite_helpers import QUERIES, fetch_lookup
+
 
 # -----------------------------------------------------------------------------
 # Data retrieval queries
@@ -8,14 +10,20 @@ from plate_library.sql.sqlite_helpers import fetch_lookup, QUERIES
 def fetch_objectives(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     """Return microscope objectives formatted for display in the UI."""
     return fetch_lookup(conn, QUERIES["fetch_objectives"]["sql"])
+
+
 def fetch_objective_list(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     """Return a compact list of objectives for browsing and selection."""
     return fetch_lookup(conn, QUERIES["fetch_objective_list"]["sql"])
 
 
-def fetch_objective_record(conn: sqlite3.Connection, objective_id: int) -> dict[str, Any] | None:
+def fetch_objective_record(
+    conn: sqlite3.Connection, objective_id: int
+) -> dict[str, Any] | None:
     """Fetch a single OBJECTIVE row for editing."""
-    row = conn.execute(QUERIES["fetch_objective_record"]["sql"], (objective_id,)).fetchone()
+    row = conn.execute(
+        QUERIES["fetch_objective_record"]["sql"], (objective_id,)
+    ).fetchone()
     return dict(row) if row else None
 
 
@@ -35,7 +43,9 @@ def insert_objective(conn: sqlite3.Connection, values: dict[str, Any]) -> None:
     conn.commit()
 
 
-def update_objective(conn: sqlite3.Connection, objective_id: int, values: dict[str, Any]) -> None:
+def update_objective(
+    conn: sqlite3.Connection, objective_id: int, values: dict[str, Any]
+) -> None:
     """Update an existing OBJECTIVE record."""
     conn.execute(
         QUERIES["update_objective"]["sql"],
