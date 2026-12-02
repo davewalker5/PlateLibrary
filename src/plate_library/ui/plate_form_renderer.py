@@ -2,29 +2,31 @@
 # Generic imports
 # -----------------------------------------------------------------------------
 import sqlite3
-import streamlit as st
-from typing import Any
 from pathlib import Path
-from plate_library.utils.data_conversion_helpers import (
-    make_nullable_options,
-    form_key_base,
-    parse_db_date,
-    option_index,
-    selected_fk,
-)
+from typing import Any
+
+import streamlit as st
+
+from plate_library.sql.camera_sql import fetch_cameras
+from plate_library.sql.investigation_sql import fetch_investigations
+from plate_library.sql.location_sql import fetch_locations
+from plate_library.sql.objective_sql import fetch_objectives
+from plate_library.sql.plate_sql import delete_plate, insert_plate, update_plate
 
 # -----------------------------------------------------------------------------
 # Entity specific imports
 # -----------------------------------------------------------------------------
 from plate_library.sql.species_sql import fetch_species
-from plate_library.sql.objective_sql import fetch_objectives
-from plate_library.sql.camera_sql import fetch_cameras
-from plate_library.sql.investigation_sql import fetch_investigations
 from plate_library.sql.stain_sql import fetch_stains
-from plate_library.sql.location_sql import fetch_locations
-from plate_library.utils.plate_numbering import suggest_next_plate_for_investigation
 from plate_library.ui.plate_preview import render_plate_media_preview
-from plate_library.sql.plate_sql import delete_plate, insert_plate, update_plate
+from plate_library.utils.data_conversion_helpers import (
+    form_key_base,
+    make_nullable_options,
+    option_index,
+    parse_db_date,
+    selected_fk,
+)
+from plate_library.utils.plate_numbering import suggest_next_plate_for_investigation
 
 
 # -----------------------------------------------------------------------------
@@ -260,7 +262,9 @@ def render_plate_form(
             investigation = st.selectbox(
                 "Investigation *",
                 options=investigation_form_options,
-                index=option_index(investigation_form_options, default_investigation_id),
+                index=option_index(
+                    investigation_form_options, default_investigation_id
+                ),
                 format_func=lambda x: x["Label"],
                 key=f"{key_base}_investigation",
             )
@@ -311,22 +315,29 @@ def render_plate_form(
     errors: list[str] = []
     if plate_date is None:
         errors.append("Date is required.")
+
     if not specimen.strip():
         errors.append("Specimen is required.")
+
     if not plate_code.strip():
         errors.append("Plate is required.")
+
     if not reference.strip():
         errors.append("Reference is required.")
+
     if selected_fk(objective) is None:
         errors.append("Objective is required.")
+
     if selected_fk(camera) is None:
         errors.append("Camera is required.")
+
     if selected_fk(investigation) is None:
         errors.append("Investigation is required.")
 
     if errors:
         for error in errors:
             st.error(error)
+
         return
 
     payload = {
@@ -370,7 +381,9 @@ def render_plate_form(
             }
 
             # Keep auto-suggestion tracking in sync
-            st.session_state[f"{key_base}_last_investigation_id"] = selected_fk(investigation)
+            st.session_state[f"{key_base}_last_investigation_id"] = selected_fk(
+                investigation
+            )
             st.session_state[f"{key_base}_last_suggested_plate"] = next_plate or ""
 
             st.success("Plate added.")

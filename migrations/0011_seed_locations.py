@@ -1,8 +1,6 @@
 from yoyo import step
 
-__depends__ = {
-    "0010_location_latitude_longitude"
-}
+__depends__ = {"0010_location_latitude_longitude"}
 
 steps = [
     step(
@@ -13,7 +11,7 @@ steps = [
         """
         DELETE FROM LOCATION
         WHERE Name = 'Abbey Fishponds'
-        """
+        """,
     ),
     step(
         """
@@ -23,7 +21,7 @@ steps = [
         """
         DELETE FROM LOCATION
         WHERE Name = 'Barrow Hill Horse Chestnut'
-        """
+        """,
     ),
     step(
         """
@@ -33,7 +31,7 @@ steps = [
         """
         DELETE FROM LOCATION
         WHERE Name = 'Barton Fields'
-        """
+        """,
     ),
     step(
         """
@@ -43,7 +41,7 @@ steps = [
         """
         DELETE FROM LOCATION
         WHERE Name = 'Norris Park'
-        """
+        """,
     ),
     step(
         """
@@ -53,7 +51,7 @@ steps = [
         """
         DELETE FROM LOCATION
         WHERE Name = 'Sustrans Path Near Thrupp Lake'
-        """
+        """,
     ),
     step(
         """
@@ -63,6 +61,6 @@ steps = [
         """
         DELETE FROM LOCATION
         WHERE Name = 'Thrupp Lake'
-        """
+        """,
     ),
 ]

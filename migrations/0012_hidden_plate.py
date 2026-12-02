@@ -1,8 +1,6 @@
 from yoyo import step
 
-__depends__ = {
-    "0011_seed_locations"
-}
+__depends__ = {"0011_seed_locations"}
 
 steps = [
     step(
@@ -12,6 +10,6 @@ steps = [
         """,
         """
         -- Irreversible on SQLite without rebuilding the table
-        """
+        """,
     )
 ]

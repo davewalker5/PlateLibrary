@@ -1,6 +1,8 @@
 import re
 import sqlite3
+
 from plate_library.sql.sqlite_helpers import QUERIES
+
 
 # -----------------------------------------------------------------------------
 # Plate number suggestion helpers
@@ -56,7 +58,9 @@ def suggest_next_plate_for_investigation(
 
     For subsequence series, XXX is incremented and NNN resets to 001.
     """
-    row = conn.execute(QUERIES["load_plate_format_for_investigation"]["sql"], (investigation_id,)).fetchone()
+    row = conn.execute(
+        QUERIES["load_plate_format_for_investigation"]["sql"], (investigation_id,)
+    ).fetchone()
 
     if row is None:
         return None
@@ -71,7 +75,9 @@ def suggest_next_plate_for_investigation(
 
     prefix = f"{scheme_code}-{series_code}-"
 
-    existing_rows = conn.execute(QUERIES["load_existing_plate_references"]["sql"], (series_id,)).fetchall()
+    existing_rows = conn.execute(
+        QUERIES["load_existing_plate_references"]["sql"], (series_id,)
+    ).fetchall()
 
     max_sequence = 0
 

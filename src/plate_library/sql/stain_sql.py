@@ -1,6 +1,8 @@
 import sqlite3
 from typing import Any
-from plate_library.sql.sqlite_helpers import fetch_lookup, QUERIES
+
+from plate_library.sql.sqlite_helpers import QUERIES, fetch_lookup
+
 
 # -----------------------------------------------------------------------------
 # Data retrieval queries
@@ -15,7 +17,9 @@ def fetch_stain_list(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     return fetch_lookup(conn, QUERIES["fetch_stain_list"]["sql"])
 
 
-def fetch_stain_record(conn: sqlite3.Connection, stain_id: int) -> dict[str, Any] | None:
+def fetch_stain_record(
+    conn: sqlite3.Connection, stain_id: int
+) -> dict[str, Any] | None:
     """Fetch a single STAIN row for editing."""
     row = conn.execute(QUERIES["fetch_stain_record"]["sql"], (stain_id,)).fetchone()
     return dict(row) if row else None
@@ -28,14 +32,14 @@ def insert_stain(conn: sqlite3.Connection, values: dict[str, Any]) -> None:
     """Insert a new STAIN record."""
     conn.execute(
         QUERIES["insert_stain"]["sql"],
-        (
-            values["Description"],
-        ),
+        (values["Description"],),
     )
     conn.commit()
 
 
-def update_stain(conn: sqlite3.Connection, stain_id: int, values: dict[str, Any]) -> None:
+def update_stain(
+    conn: sqlite3.Connection, stain_id: int, values: dict[str, Any]
+) -> None:
     """Update an existing STAIN record."""
     conn.execute(
         QUERIES["update_stain"]["sql"],

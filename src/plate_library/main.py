@@ -19,49 +19,60 @@ regular part of specimen and plate entry.
 
 from __future__ import annotations
 
+import argparse
 import os
 import sqlite3
 from contextlib import closing
 from pathlib import Path
-import argparse
+
 import streamlit as st
 
-# -----------------------------------------------------------------------------
-# Configuration
-# -----------------------------------------------------------------------------
-from plate_library.utils.config_reader import load_config, get_application_version
+from plate_library.sql.camera_sql import fetch_camera_list, fetch_camera_record
+from plate_library.sql.investigation_sql import (
+    fetch_investigation,
+    fetch_investigation_list,
+)
+from plate_library.sql.location_sql import fetch_location, fetch_location_list
+from plate_library.sql.microscope_sql import (
+    fetch_microscope_list,
+    fetch_microscope_record,
+)
+from plate_library.sql.objective_sql import fetch_objective_list, fetch_objective_record
+from plate_library.sql.plate_sql import fetch_plate, fetch_plate_list
+from plate_library.sql.scheme_sql import fetch_scheme, fetch_scheme_list
+from plate_library.sql.series_sql import fetch_series_list, fetch_series_record
+from plate_library.sql.species_sql import fetch_species_list, fetch_species_record
 
 # -----------------------------------------------------------------------------
 # Database query helpers
 # -----------------------------------------------------------------------------
-from plate_library.sql.sqlite_helpers import database_path, get_connection, confirm_schema, load_sql_queries
-from plate_library.sql.scheme_sql import fetch_scheme, fetch_scheme_list
-from plate_library.sql.series_sql import fetch_series_list, fetch_series_record
-from plate_library.sql.investigation_sql import fetch_investigation, fetch_investigation_list
-from plate_library.sql.plate_sql import fetch_plate, fetch_plate_list
-from plate_library.sql.species_sql import fetch_species_record, fetch_species_list
-from plate_library.sql.location_sql import fetch_location, fetch_location_list
-from plate_library.sql.camera_sql import fetch_camera_list, fetch_camera_record
-from plate_library.sql.microscope_sql import fetch_microscope_list, fetch_microscope_record
-from plate_library.sql.objective_sql import fetch_objective_list, fetch_objective_record
+from plate_library.sql.sqlite_helpers import (
+    confirm_schema,
+    database_path,
+    get_connection,
+    load_sql_queries,
+)
 from plate_library.sql.stain_sql import fetch_stain_list, fetch_stain_record
-
+from plate_library.ui.camera_form_renderer import render_camera_form
+from plate_library.ui.investigation_form_renderer import render_investigation_form
+from plate_library.ui.location_form_renderer import render_location_form
+from plate_library.ui.microscope_form_renderer import render_microscope_form
+from plate_library.ui.objective_form_renderer import render_objective_form
+from plate_library.ui.plate_form_renderer import render_plate_form
+from plate_library.ui.scheme_form_renderer import render_scheme_form
+from plate_library.ui.series_form_renderer import render_series_form
+from plate_library.ui.species_form_renderer import render_species_form
+from plate_library.ui.stain_form_renderer import render_stain_form
 
 # -----------------------------------------------------------------------------
 # Form rendering helpers
 # -----------------------------------------------------------------------------
 from plate_library.ui.ui_helpers import render_maintenance_section
-from plate_library.ui.plate_form_renderer import render_plate_form
-from plate_library.ui.investigation_form_renderer import render_investigation_form
-from plate_library.ui.location_form_renderer import render_location_form
-from plate_library.ui.scheme_form_renderer import render_scheme_form
-from plate_library.ui.series_form_renderer import render_series_form
-from plate_library.ui.species_form_renderer import render_species_form
-from plate_library.ui.camera_form_renderer import render_camera_form
-from plate_library.ui.microscope_form_renderer import render_microscope_form
-from plate_library.ui.objective_form_renderer import render_objective_form
-from plate_library.ui.stain_form_renderer import render_stain_form
 
+# -----------------------------------------------------------------------------
+# Configuration
+# -----------------------------------------------------------------------------
+from plate_library.utils.config_reader import get_application_version, load_config
 
 # Root folder of the project
 PACKAGE_NAME = "plate-library"
@@ -80,9 +91,10 @@ DB_NAME = "plate_library.db"
 # Main UI
 # -----------------------------------------------------------------------------
 
+
 def configuration_file_path():
     """Return the default location for the config file
-    
+
     If the microscopy plate library environment variable is set, assume the file is in that
     folder. Otherwise, assume it's in the root folder of the project.
     """
@@ -96,12 +108,11 @@ def configuration_file_path():
 @st.cache_resource
 def parse_args() -> argparse.Namespace:
     """Parse command line arguments. These are passed using e.g. the following syntax:
-    
+
     streamlit run -- --db data/plate_library.db
     """
     parser = argparse.ArgumentParser(
-        prog=f"{PROGRAM_NAME} v{PROGRAM_VERSION}",
-        description=PROGRAM_DESCRIPTION
+        prog=f"{PROGRAM_NAME} v{PROGRAM_VERSION}", description=PROGRAM_DESCRIPTION
     )
 
     # Determing the default database and config file paths
@@ -149,18 +160,31 @@ def main() -> None:
 
             load_sql_queries(PROJECT_FOLDER)
 
-            top_plate_tab, top_investigation_tab, top_location_tab, top_scheme_tab, top_series_tab, top_species_tab, top_camera_tab, top_microscope_tab, top_objective_tab, top_stain_tab = st.tabs([
-                "Plates",
-                "Investigations",
-                "Locations",
-                "Schemes",
-                "Series",
-                "Species",
-                "Cameras",
-                "Microscopes",
-                "Objectives",
-                "Stains"
-            ])
+            (
+                top_plate_tab,
+                top_investigation_tab,
+                top_location_tab,
+                top_scheme_tab,
+                top_series_tab,
+                top_species_tab,
+                top_camera_tab,
+                top_microscope_tab,
+                top_objective_tab,
+                top_stain_tab,
+            ) = st.tabs(
+                [
+                    "Plates",
+                    "Investigations",
+                    "Locations",
+                    "Schemes",
+                    "Series",
+                    "Species",
+                    "Cameras",
+                    "Microscopes",
+                    "Objectives",
+                    "Stains",
+                ]
+            )
 
             with top_plate_tab:
                 render_maintenance_section(
@@ -179,8 +203,8 @@ def main() -> None:
                     search_key="plate_search",
                     search_label="Search plates",
                     option_label_builder=lambda row: (
-                        f'{row["Date"]} | {row["Plate"]} | {row["Reference"]} | {row["Specimen"]}'
-                        + (f' | {row["Stain"]}' if row.get("Stain") else "")
+                        f"{row['Date']} | {row['Plate']} | {row['Reference']} | {row['Specimen']}"
+                        + (f" | {row['Stain']}" if row.get("Stain") else "")
                     ),
                 )
 
@@ -201,7 +225,7 @@ def main() -> None:
                     search_key="investigation_search",
                     search_label="Search investigations",
                     option_label_builder=lambda row: (
-                        f'{row["Reference"]} | {row["Title"]} | {row["Series"]}'
+                        f"{row['Reference']} | {row['Title']} | {row['Series']}"
                     ),
                 )
 
@@ -221,9 +245,11 @@ def main() -> None:
                     edit_select_key="location_edit_select",
                     search_key="location_search",
                     search_label="Search locations",
-                    option_label_builder=lambda row: row["Name"]
-                    if not row["Grid_Reference"]
-                    else f'{row["Name"]} | {row["Grid_Reference"]}',
+                    option_label_builder=lambda row: (
+                        row["Name"]
+                        if not row["Grid_Reference"]
+                        else f"{row['Name']} | {row['Grid_Reference']}"
+                    ),
                 )
 
             with top_scheme_tab:
@@ -243,7 +269,7 @@ def main() -> None:
                     search_key="scheme_search",
                     search_label="Search schemes",
                     option_label_builder=lambda row: (
-                        f'{row["Code"]} | {row["Title"]}'
+                        f"{row['Code']} | {row['Title']}"
                         if row.get("Title")
                         else row["Code"]
                     ),
@@ -266,7 +292,7 @@ def main() -> None:
                     search_key="series_search",
                     search_label="Search series",
                     option_label_builder=lambda row: (
-                        f'{row["Scheme_Code"]} | {row["Code"] or "—"} | {row["Name"]} | {row["Plate_Format"]}'
+                        f"{row['Scheme_Code']} | {row['Code'] or '—'} | {row['Name']} | {row['Plate_Format']}"
                     ),
                 )
 
@@ -306,9 +332,10 @@ def main() -> None:
                     search_key="camera_search",
                     search_label="Search cameras",
                     option_label_builder=lambda row: (
-                        f'{row["Description"]}'
-                        if row["Lower_Effective_Magnification"] is None and row["Upper_Effective_Magnification"] is None
-                        else f'{row["Description"]} | {row["Lower_Effective_Magnification"] or "—"}–{row["Upper_Effective_Magnification"] or "—"}'
+                        f"{row['Description']}"
+                        if row["Lower_Effective_Magnification"] is None
+                        and row["Upper_Effective_Magnification"] is None
+                        else f"{row['Description']} | {row['Lower_Effective_Magnification'] or '—'}–{row['Upper_Effective_Magnification'] or '—'}"
                     ),
                 )
 
@@ -329,7 +356,7 @@ def main() -> None:
                     search_key="microscope_search",
                     search_label="Search microscopes",
                     option_label_builder=lambda row: (
-                        f'{row["Manufacturer"]} | {row["Description"]} | {row["Manufactured"]} | {row["Serial_Number"]}'
+                        f"{row['Manufacturer']} | {row['Description']} | {row['Manufactured']} | {row['Serial_Number']}"
                     ),
                 )
 
@@ -350,7 +377,7 @@ def main() -> None:
                     search_key="objective_search",
                     search_label="Search objectives",
                     option_label_builder=lambda row: (
-                        f'{row["Microscope_Description"]} | {row["Description"]} | {row["Magnification"]}x'
+                        f"{row['Microscope_Description']} | {row['Description']} | {row['Magnification']}x"
                     ),
                 )
 

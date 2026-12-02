@@ -1,4 +1,3 @@
-
 from datetime import date, datetime
 from typing import Any
 
@@ -39,6 +38,7 @@ def option_index(options: list[dict[str, Any]], selected_id: int | None) -> int:
     for idx, option in enumerate(options):
         if option["Id"] == selected_id:
             return idx
+
     return 0
 
 
@@ -46,6 +46,7 @@ def selected_fk(option: dict[str, Any] | None) -> int | None:
     """Extract the foreign-key Id from a selected option dictionary."""
     if option is None:
         return None
+
     return option["Id"]
 
 

@@ -2,16 +2,23 @@
 # Generic imports
 # -----------------------------------------------------------------------------
 import sqlite3
-import streamlit as st
-from typing import Any
 from pathlib import Path
-from plate_library.utils.data_conversion_helpers import make_nullable_options, form_key_base, parse_db_date, option_index, selected_fk
+from typing import Any
+
+import streamlit as st
+
+from plate_library.sql.scheme_sql import fetch_scheme_list
 
 # -----------------------------------------------------------------------------
 # Entity specific imports
 # -----------------------------------------------------------------------------
 from plate_library.sql.series_sql import delete_series, insert_series, update_series
-from plate_library.sql.scheme_sql import fetch_scheme_list
+from plate_library.utils.data_conversion_helpers import (
+    form_key_base,
+    make_nullable_options,
+    option_index,
+    selected_fk,
+)
 
 
 # -----------------------------------------------------------------------------
@@ -128,14 +135,17 @@ def render_series_form(
     errors: list[str] = []
     if not name.strip():
         errors.append("Name is required.")
+
     if selected_fk(scheme) is None:
         errors.append("Scheme is required.")
+
     if plate_format not in {"simple", "subsequence"}:
         errors.append("Plate Format must be either 'simple' or 'subsequence'.")
 
     if errors:
         for error in errors:
             st.error(error)
+
         return
 
     payload = {
@@ -153,6 +163,7 @@ def render_series_form(
             assert series.get("Id") is not None
             update_series(conn, int(series["Id"]), payload)
             st.success("Series updated.")
+
         st.rerun()
     except sqlite3.IntegrityError as exc:
         st.error(f"Could not save series: {exc}")

@@ -1,6 +1,8 @@
 import sqlite3
 from typing import Any
-from plate_library.sql.sqlite_helpers import fetch_lookup, QUERIES
+
+from plate_library.sql.sqlite_helpers import QUERIES, fetch_lookup
+
 
 # -----------------------------------------------------------------------------
 # Data retrieval queries
@@ -80,7 +82,9 @@ def insert_plate(conn: sqlite3.Connection, values: dict[str, Any]) -> None:
     conn.commit()
 
 
-def update_plate(conn: sqlite3.Connection, plate_id: int, values: dict[str, Any]) -> None:
+def update_plate(
+    conn: sqlite3.Connection, plate_id: int, values: dict[str, Any]
+) -> None:
     """Update an existing PLATE record and replace its PLATE_STAIN links."""
     conn.execute(
         QUERIES["update_plate"]["sql"],

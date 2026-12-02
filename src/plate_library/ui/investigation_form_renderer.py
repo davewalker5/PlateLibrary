@@ -3,22 +3,28 @@
 # -----------------------------------------------------------------------------
 import re
 import sqlite3
-import streamlit as st
 from datetime import date
-from typing import Any
 from pathlib import Path
-from plate_library.utils.data_conversion_helpers import (
-    make_nullable_options,
-    form_key_base,
-    option_index,
-    selected_fk,
+from typing import Any
+
+import streamlit as st
+
+from plate_library.sql.investigation_sql import (
+    insert_investigation,
+    update_investigation,
 )
 
 # -----------------------------------------------------------------------------
 # Entity specific imports
 # -----------------------------------------------------------------------------
 from plate_library.sql.series_sql import fetch_series
-from plate_library.sql.investigation_sql import insert_investigation, update_investigation
+from plate_library.utils.data_conversion_helpers import (
+    form_key_base,
+    make_nullable_options,
+    option_index,
+    selected_fk,
+)
+
 
 # -----------------------------------------------------------------------------
 # Datasette links
@@ -34,7 +40,9 @@ def datasette_investigation_url(
 # -----------------------------------------------------------------------------
 # Reference numbering helpers
 # -----------------------------------------------------------------------------
-def suggest_next_investigation_reference(conn: sqlite3.Connection, year: int | None = None) -> str:
+def suggest_next_investigation_reference(
+    conn: sqlite3.Connection, year: int | None = None
+) -> str:
     """Return the next investigation reference in the form IN-YYYY-NNN."""
     year = year or date.today().year
     prefix = f"IN-{year}-"
@@ -118,7 +126,9 @@ def render_investigation_form(
         return
 
     investigation = investigation or {}
-    investigation_id = int(investigation["Id"]) if investigation.get("Id") is not None else None
+    investigation_id = (
+        int(investigation["Id"]) if investigation.get("Id") is not None else None
+    )
     key_base = form_key_base("investigation", mode, investigation_id)
 
     apply_pending_investigation_form_state(key_base)
@@ -186,14 +196,17 @@ def render_investigation_form(
     errors: list[str] = []
     if not reference.strip():
         errors.append("Reference is required.")
+
     if not title.strip():
         errors.append("Title is required.")
+
     if selected_fk(series) is None:
         errors.append("Series is required.")
 
     if errors:
         for error in errors:
             st.error(error)
+
         return
 
     payload = {

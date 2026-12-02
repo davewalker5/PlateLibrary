@@ -36,6 +36,7 @@ class PlateRow:
     Using a dataclass keeps the later import logic readable and avoids passing
     raw pandas row objects around the rest of the script.
     """
+
     date: str
     common_name: str
     specimen: str
@@ -56,8 +57,10 @@ def clean(value: object) -> str:
     """
     if value is None:
         return ""
+
     if pd.isna(value):
         return ""
+
     return str(value).strip()
 
 
@@ -111,11 +114,10 @@ def get_first_camera_id(conn: sqlite3.Connection) -> int:
     intentional for now, because the source spreadsheet does not carry camera
     information per row.
     """
-    row = conn.execute(
-        "SELECT Id FROM CAMERA ORDER BY Id ASC LIMIT 1"
-    ).fetchone()
+    row = conn.execute("SELECT Id FROM CAMERA ORDER BY Id ASC LIMIT 1").fetchone()
     if row is None:
         raise RuntimeError("No rows found in CAMERA; seed CAMERA first.")
+
     return int(row[0])
 
 
@@ -155,7 +157,9 @@ def lookup_investigation_id(
     return None if row is None else int(row[0])
 
 
-def lookup_objective_id(conn: sqlite3.Connection, objective_description: str) -> Optional[int]:
+def lookup_objective_id(
+    conn: sqlite3.Connection, objective_description: str
+) -> Optional[int]:
     """
     Look up OBJECTIVE.Id by Description.
     """
@@ -251,9 +255,7 @@ def import_rows(
             objective_id = lookup_objective_id(conn, row.objective)
 
             if row.common_name and species_id is None:
-                raise ValueError(
-                    f"Unknown species Common_Name {row.common_name!r}"
-                )
+                raise ValueError(f"Unknown species Common_Name {row.common_name!r}")
 
             if row.investigation and investigation_id is None:
                 raise ValueError(
@@ -261,9 +263,7 @@ def import_rows(
                 )
 
             if objective_id is None:
-                raise ValueError(
-                    f"Unknown objective Description {row.objective!r}"
-                )
+                raise ValueError(f"Unknown objective Description {row.objective!r}")
 
             conn.execute(
                 """
@@ -300,6 +300,7 @@ def import_rows(
             message = f"XLSX row {i}: {exc}"
             if strict:
                 raise RuntimeError(message) from exc
+
             errors.append(message)
             skipped += 1
 
@@ -319,14 +320,25 @@ def main() -> None:
     Parse command-line arguments, validate file paths and run the import.
     """
     parser = argparse.ArgumentParser(
-        prog=f"{PROGRAM_NAME} v{PROGRAM_VERSION}",
-        description=PROGRAM_DESCRIPTION
+        prog=f"{PROGRAM_NAME} v{PROGRAM_VERSION}", description=PROGRAM_DESCRIPTION
     )
 
-    parser.add_argument("--db", required=True, help="Path to SQLite database file, e.g. data/plate_library.db")
+    parser.add_argument(
+        "--db",
+        required=True,
+        help="Path to SQLite database file, e.g. data/plate_library.db",
+    )
     parser.add_argument("--xlsx", required=True, help="Path to source XLSX file")
-    parser.add_argument("--truncate-plate", action="store_true", help="Delete all rows from PLATE before import")
-    parser.add_argument("--strict", action="store_true", help="Abort on first bad row instead of skipping/reporting errors")
+    parser.add_argument(
+        "--truncate-plate",
+        action="store_true",
+        help="Delete all rows from PLATE before import",
+    )
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="Abort on first bad row instead of skipping/reporting errors",
+    )
 
     args = parser.parse_args()
 

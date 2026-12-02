@@ -1,10 +1,11 @@
-from pathlib import Path
-from datetime import date
-from typing import Any
 import os
-import streamlit as st
-from plate_library.utils.data_conversion_helpers import parse_db_date
+from datetime import date
+from pathlib import Path
+from typing import Any
 
+import streamlit as st
+
+from plate_library.utils.data_conversion_helpers import parse_db_date
 
 # The plate images and, where appropriate, movies are stored in the following folder structure:
 #
@@ -23,9 +24,18 @@ from plate_library.utils.data_conversion_helpers import parse_db_date
 # The following are the month abbreviations used in the plate preview. They are hard-coded here rather
 # than determined using, for example, strftime("%m %b") to avoid locale-related issues
 MONTH_ABBR = {
-    1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr",
-    5: "May", 6: "Jun", 7: "Jul", 8: "Aug",
-    9: "Sep", 10: "Oct", 11: "Nov", 12: "Dec",
+    1: "Jan",
+    2: "Feb",
+    3: "Mar",
+    4: "Apr",
+    5: "May",
+    6: "Jun",
+    7: "Jul",
+    8: "Aug",
+    9: "Sep",
+    10: "Oct",
+    11: "Nov",
+    12: "Dec",
 }
 
 ALLOWED_MEDIA_TYPES = [".png", ".mp4"]
@@ -67,10 +77,8 @@ def render_plate_media_preview(plate: dict[str, Any]) -> None:
     """Show plate media preview on the edit page if files exist."""
     plate_file = plate.get("Plate")
     extension = Path(plate_file).suffix
-    if not extension in ALLOWED_MEDIA_TYPES:
-        st.caption(
-            f"Unsupported media type for plate: `{plate_file}`"
-        )
+    if extension not in ALLOWED_MEDIA_TYPES:
+        st.caption(f"Unsupported media type for plate: `{plate_file}`")
 
     media_path = plate_media_path(plate.get("Date"), plate_file)
 
@@ -79,9 +87,7 @@ def render_plate_media_preview(plate: dict[str, Any]) -> None:
         return
 
     if not media_path.exists():
-        st.caption(
-            f"No media file found for this plate in: `{media_path.parent}`"
-        )
+        st.caption(f"No media file found for this plate in: `{media_path.parent}`")
         return
 
     st.markdown("### Plate media")

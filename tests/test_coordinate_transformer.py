@@ -2,13 +2,12 @@ import pytest
 
 from plate_library.utils.coordinate_transformer import (
     CoordinateTransformResult,
-    latitude_longitude_to_os_gridref,
-    latitude_longitude_to_utm,
     latitude_longitude_to_mgrs,
+    latitude_longitude_to_os_gridref,
     latitude_longitude_to_reference,
+    latitude_longitude_to_utm,
     transform_coordinates,
 )
-
 
 # A known-good test point near Oxfordshire
 TEST_LAT = 51.68265573758483

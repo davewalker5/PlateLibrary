@@ -1,8 +1,6 @@
 from yoyo import step
 
-__depends__ = {
-    "0004_seed_species"
-}
+__depends__ = {"0004_seed_species"}
 
 steps = [
     step(
@@ -19,6 +17,6 @@ steps = [
         """
         DELETE FROM MICROSCOPE
         WHERE Serial_Number = '149811'
-        """
+        """,
     )
 ]

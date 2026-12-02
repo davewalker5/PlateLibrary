@@ -1,8 +1,6 @@
 from yoyo import step
 
-__depends__ = {
-    "0003_seed_series"
-}
+__depends__ = {"0003_seed_series"}
 
 species_data = [
     ("Vicia faba", "Broad bean"),

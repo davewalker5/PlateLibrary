@@ -2,16 +2,27 @@
 # Generic imports
 # -----------------------------------------------------------------------------
 import sqlite3
-import streamlit as st
-from typing import Any
 from pathlib import Path
-from plate_library.utils.data_conversion_helpers import make_nullable_options, form_key_base, option_index, selected_fk
+from typing import Any
+
+import streamlit as st
+
+from plate_library.sql.microscope_sql import fetch_microscope_list
 
 # -----------------------------------------------------------------------------
 # Entity specific imports
 # -----------------------------------------------------------------------------
-from plate_library.sql.objective_sql import delete_objective, insert_objective, update_objective
-from plate_library.sql.microscope_sql import fetch_microscope_list
+from plate_library.sql.objective_sql import (
+    delete_objective,
+    insert_objective,
+    update_objective,
+)
+from plate_library.utils.data_conversion_helpers import (
+    form_key_base,
+    make_nullable_options,
+    option_index,
+    selected_fk,
+)
 
 
 # -----------------------------------------------------------------------------
@@ -32,8 +43,8 @@ def microscope_option_label(row: dict[str, Any]) -> str:
         return row.get("Label", "— Select microscope —")
 
     return (
-        f'{row["Manufacturer"]} | {row["Description"]} | '
-        f'{row["Manufactured"]} | {row["Serial_Number"]}'
+        f"{row['Manufacturer']} | {row['Description']} | "
+        f"{row['Manufactured']} | {row['Serial_Number']}"
     )
 
 
@@ -89,7 +100,9 @@ def render_objective_form(
             "Magnification *",
             min_value=1,
             step=1,
-            value=int(objective.get("Magnification")) if objective.get("Magnification") is not None else 1,
+            value=int(objective.get("Magnification"))
+            if objective.get("Magnification") is not None
+            else 1,
             key=f"{key_base}_magnification",
         )
 
@@ -142,6 +155,7 @@ def render_objective_form(
     if errors:
         for error in errors:
             st.error(error)
+
         return
 
     payload = {
@@ -158,6 +172,7 @@ def render_objective_form(
             assert objective.get("Id") is not None
             update_objective(conn, int(objective["Id"]), payload)
             st.success("Objective updated.")
+
         st.rerun()
     except sqlite3.IntegrityError as exc:
         st.error(f"Could not save objective: {exc}")

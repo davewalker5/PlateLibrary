@@ -2,15 +2,18 @@
 # Generic imports
 # -----------------------------------------------------------------------------
 import sqlite3
-import streamlit as st
-from typing import Any
 from pathlib import Path
-from plate_library.utils.data_conversion_helpers import make_nullable_options, form_key_base, parse_db_date, option_index, selected_fk
+from typing import Any
+
+import streamlit as st
 
 # -----------------------------------------------------------------------------
 # Entity specific imports
 # -----------------------------------------------------------------------------
 from plate_library.sql.species_sql import delete_species, insert_species, update_species
+from plate_library.utils.data_conversion_helpers import (
+    form_key_base,
+)
 
 
 # -----------------------------------------------------------------------------
@@ -98,6 +101,7 @@ def render_species_form(
     if errors:
         for error in errors:
             st.error(error)
+
         return
 
     payload = {
@@ -113,6 +117,7 @@ def render_species_form(
             assert species.get("Id") is not None
             update_species(conn, int(species["Id"]), payload)
             st.success("Species updated.")
+
         st.rerun()
     except sqlite3.IntegrityError as exc:
         st.error(f"Could not save species: {exc}")

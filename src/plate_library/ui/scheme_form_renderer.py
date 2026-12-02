@@ -2,15 +2,18 @@
 # Generic imports
 # -----------------------------------------------------------------------------
 import sqlite3
-import streamlit as st
-from typing import Any
 from pathlib import Path
-from plate_library.utils.data_conversion_helpers import make_nullable_options, form_key_base, parse_db_date, option_index, selected_fk
+from typing import Any
+
+import streamlit as st
 
 # -----------------------------------------------------------------------------
 # Entity specific imports
 # -----------------------------------------------------------------------------
 from plate_library.sql.scheme_sql import delete_scheme, insert_scheme, update_scheme
+from plate_library.utils.data_conversion_helpers import (
+    form_key_base,
+)
 
 
 # -----------------------------------------------------------------------------
@@ -91,12 +94,14 @@ def render_scheme_form(
     errors: list[str] = []
     if not name.strip():
         errors.append("Name is required.")
+
     if not code.strip():
         errors.append("Code is required.")
 
     if errors:
         for error in errors:
             st.error(error)
+
         return
 
     payload = {
@@ -112,6 +117,7 @@ def render_scheme_form(
             assert scheme.get("Id") is not None
             update_scheme(conn, int(scheme["Id"]), payload)
             st.success("Scheme updated.")
+
         st.rerun()
     except sqlite3.IntegrityError as exc:
         st.error(f"Could not save scheme: {exc}")

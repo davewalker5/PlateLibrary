@@ -1,8 +1,6 @@
 from yoyo import step
 
-__depends__ = {
-    "0002_seed_scheme"
-}
+__depends__ = {"0002_seed_scheme"}
 
 series_data = [
     "0 - Elementary Discipline in the use of the Microscope",
@@ -28,7 +26,7 @@ steps = [
         f"""
         DELETE FROM SERIES
         WHERE Name = '{name}'
-        """
+        """,
     )
     for name in series_data
 ]

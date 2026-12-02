@@ -1,8 +1,6 @@
 from yoyo import step
 
-__depends__ = {
-    "0006_seed_objectives"
-}
+__depends__ = {"0006_seed_objectives"}
 
 steps = [
     step(
@@ -18,9 +16,8 @@ steps = [
         """
         DELETE FROM CAMERA
         WHERE Description = 'AmScope MD35'
-        """
+        """,
     ),
-
     step(
         """
         INSERT OR IGNORE INTO CAMERA
@@ -34,9 +31,8 @@ steps = [
         """
         DELETE FROM CAMERA
         WHERE Description = 'AmScope MD35'
-        """
+        """,
     ),
-
     step(
         """
         INSERT OR IGNORE INTO CAMERA
@@ -50,6 +46,6 @@ steps = [
         """
         DELETE FROM CAMERA
         WHERE Description = 'Swift EC5R'
-        """
-    )
+        """,
+    ),
 ]

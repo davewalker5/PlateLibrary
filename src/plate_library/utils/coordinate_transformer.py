@@ -4,9 +4,8 @@ import math
 from dataclasses import dataclass
 from typing import Literal
 
-from pyproj import CRS, Transformer
 import mgrs as mgrs_lib
-
+from pyproj import CRS, Transformer
 
 CoordinateSystem = Literal["BNG", "UTM", "MGRS"]
 
@@ -36,6 +35,7 @@ def _validate_latitude_longitude(latitude: float, longitude: float) -> None:
     """Validate latitude/longitude ranges."""
     if not -90 <= latitude <= 90:
         raise ValueError(f"Latitude {latitude} is out of range (-90 to 90)")
+
     if not -180 <= longitude <= 180:
         raise ValueError(f"Longitude {longitude} is out of range (-180 to 180)")
 
@@ -43,7 +43,9 @@ def _validate_latitude_longitude(latitude: float, longitude: float) -> None:
 # -----------------------------------------------------------------------------
 # British National Grid helpers
 # -----------------------------------------------------------------------------
-def _easting_northing_to_os_gridref(easting: float, northing: float, digits: int) -> str:
+def _easting_northing_to_os_gridref(
+    easting: float, northing: float, digits: int
+) -> str:
     """
     Convert British National Grid Easting/Northing to an OS grid reference.
 
@@ -68,7 +70,9 @@ def _easting_northing_to_os_gridref(easting: float, northing: float, digits: int
     # No "I" in the OS lettering scheme
     letters = "ABCDEFGHJKLMNOPQRSTUVWXYZ"
 
-    letter_1 = (19 - northing_100k) - ((19 - northing_100k) % 5) + ((easting_100k + 10) // 5)
+    letter_1 = (
+        (19 - northing_100k) - ((19 - northing_100k) % 5) + ((easting_100k + 10) // 5)
+    )
     letter_2 = ((19 - northing_100k) * 5 % 25) + (easting_100k % 5)
     letter_pair = letters[letter_1] + letters[letter_2]
 
@@ -84,7 +88,9 @@ def _easting_northing_to_os_gridref(easting: float, northing: float, digits: int
     return f"{letter_pair} {e_str} {n_str}"
 
 
-def latitude_longitude_to_os_gridref(latitude: float, longitude: float, digits: int = 8) -> str:
+def latitude_longitude_to_os_gridref(
+    latitude: float, longitude: float, digits: int = 8
+) -> str:
     """
     Convert latitude/longitude (WGS84) to British National Grid reference.
 
@@ -156,13 +162,16 @@ def latitude_longitude_to_utm(
 
     if include_band:
         return f"{zone_number}{zone_letter} {easting_str} {northing_str}"
+
     return f"{zone_number} {easting_str} {northing_str}"
 
 
 # -----------------------------------------------------------------------------
 # MGRS helpers
 # -----------------------------------------------------------------------------
-def latitude_longitude_to_mgrs(latitude: float, longitude: float, precision: int = 5) -> str:
+def latitude_longitude_to_mgrs(
+    latitude: float, longitude: float, precision: int = 5
+) -> str:
     """
     Convert latitude/longitude (WGS84) to MGRS.
 

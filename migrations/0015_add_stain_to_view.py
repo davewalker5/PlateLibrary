@@ -1,15 +1,9 @@
 from yoyo import step
 
-__depends__ = {
-    "0014_series_plate_format"
-}
+__depends__ = {"0014_series_plate_format"}
 
 steps = [
-    step(
-        "DROP VIEW IF EXISTS plate_view",
-        "DROP VIEW IF EXISTS plate_view"
-    ),
-
+    step("DROP VIEW IF EXISTS plate_view", "DROP VIEW IF EXISTS plate_view"),
     step(
         """
         CREATE VIEW     plate_view AS
@@ -75,6 +69,6 @@ steps = [
         INNER JOIN      MICROSCOPE m ON m.Id = o.Microscope_Id
         INNER JOIN      CAMERA c ON c.Id = p.Camera_Id
         LEFT OUTER JOIN SPECIES sp ON sp.Id = p.Species_Id
-        """
+        """,
     ),
 ]
